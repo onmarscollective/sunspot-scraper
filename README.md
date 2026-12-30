@@ -1,18 +1,27 @@
-# Google Maps Scraper
+# Sunspot Scraper
 
-A standalone command-line tool that turns a U.S. state, city, or list of cities into Google Maps searches and exports unique business listings to CSV.
+Sunspot searches Google Maps for businesses by type and U.S. location, filters the results, and exports leads to CSV. Use the browser dashboard or the command-line tool.
 
 The stack is Python 3.11+, Playwright with Chromium, SQLite for run progress, and bundled U.S. Census Gazetteer files for offline city lookup. `data/` contains the 2024 national places and states archives. [U.S. Census Bureau Gazetteer Files](https://www.census.gov/geographies/reference-files/time-series/geo/gazetteer-files.2024.html)
 
-## Setup on Windows
+## Run the dashboard on Windows
+
+Install Python 3.11 or newer and Microsoft Edge or Google Chrome. In PowerShell, open the project folder and set up the Python environment once:
 
 ```powershell
 py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m playwright install chromium
 ```
 
-If Chrome or Edge is already installed, you can skip installing Chromium and pass `--channel chrome` or `--channel msedge` to the scraper.
+Double-click **Start Sunspot.cmd** in the project folder. It starts the local server in the background and opens [Sunspot](http://127.0.0.1:8765/) in your default browser. If the server is already running, the launcher opens the existing dashboard.
+
+In Sunspot, enter a business type, select a suggested city or state, choose filters, and click **Start search**. Use **Export CSV** to download the matching leads. Select Edge or Chrome under Run settings to choose the browser used for searches.
+
+Dashboard results stay in memory until the server stops. Download the CSV before stopping or restarting the server. To run the server in a terminal instead, use `.\.venv\Scripts\python.exe dashboard.py` and open http://127.0.0.1:8765/.
+
+## Command-line searches
+
+For command-line searches, use `--channel msedge` or `--channel chrome` to use an installed browser. To use Playwright's own Chromium instead, install it with `.\.venv\Scripts\python.exe -m playwright install chromium`.
 
 ## Plan a search
 
@@ -47,6 +56,6 @@ Sunspot is licensed under the [GNU Affero General Public License, version 3](LIC
 
 ## Dashboard
 
-Start the local interface with `.\.venv\Scripts\python.exe dashboard.py`, then open http://127.0.0.1:8765. Select a suggested city or state, enter a business type and choose filters. Results are held in memory until the server is stopped and can be downloaded as CSV. The dashboard runs one search at a time. Stop takes effect after the current page finishes.
+The dashboard runs one search at a time. Stop takes effect after the current page finishes.
 
 Ratings and review counts may be unavailable on individual listings. Listings with missing values do not pass a minimum rating or review-count filter. A blank website field means no website was listed on Google Maps. State searches may return nearby businesses outside the state; review the address in the results.
