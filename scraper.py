@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import Error as PlaywrightError, sync_playwright
 
 from geography import parse_search, resolve_locations
-from maps_browser import AccessBlocked, collect_links, place_key, read_listing, search_url
+from maps_browser import AccessBlocked, browser_launch_options, collect_links, place_key, read_listing, search_url
 
 
 FIELDS = ('name', 'category', 'address', 'phone', 'website', 'rating', 'maps_url')
@@ -106,8 +106,7 @@ def run_searches(db, options):
     last_job_id = 0
     with sync_playwright() as playwright:
         launch = {'headless': not options.headed}
-        if options.channel:
-            launch['channel'] = options.channel
+        launch.update(browser_launch_options(options.channel))
         with playwright.chromium.launch(**launch) as browser:
             context = browser.new_context(locale='en-US')
             results = context.new_page()
@@ -187,7 +186,7 @@ def main():
     parser.add_argument('--split-at', type=int, default=105, help='Queue four viewports at this many results (default: 105).')
     parser.add_argument('--db', type=Path, default=Path('runs/listings.sqlite3'))
     parser.add_argument('--output', type=Path, default=Path('runs/listings.csv'))
-    parser.add_argument('--channel', choices=['chrome', 'msedge'], help='Use an installed Chrome or Edge browser.')
+    parser.add_argument('--channel', choices=['chrome', 'msedge', 'brave'], help='Use an installed Chrome, Edge, or Brave browser.')
     parser.add_argument('--headed', action='store_true', help='Show the browser window.')
     options = parser.parse_args()
     if options.limit < 1 or options.max_searches < 1 or not 1 <= options.split_at <= 120:
@@ -213,7 +212,7 @@ def main():
         status = 0
         try:
             print(run_searches(db, options))
-        except (AccessBlocked, PlaywrightError) as error:
+        except (AccessBlocked, PlaywrightError, FileNotFoundError) as error:
             print(str(error), file=sys.stderr)
             status = 1
         except KeyboardInterrupt:

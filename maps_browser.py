@@ -1,4 +1,8 @@
+import os
 import re
+import shutil
+import sys
+from pathlib import Path
 from urllib.parse import parse_qs, quote, unquote, urlsplit
 
 from playwright.sync_api import TimeoutError as BrowserTimeout
@@ -13,6 +17,26 @@ DECORATIVE_ICONS = re.compile(r'[\ue000-\uf8ff]')
 
 class AccessBlocked(RuntimeError):
     pass
+
+
+def browser_launch_options(channel):
+    if channel != 'brave':
+        return {'channel': channel} if channel else {}
+
+    candidates = [shutil.which(name) for name in ('brave', 'brave-browser', 'brave-browser-stable')]
+    if sys.platform == 'win32':
+        for variable in ('PROGRAMFILES', 'PROGRAMFILES(X86)', 'LOCALAPPDATA'):
+            directory = os.environ.get(variable)
+            if directory:
+                candidates.append(str(Path(directory) / 'BraveSoftware' / 'Brave-Browser' / 'Application' / 'brave.exe'))
+    elif sys.platform == 'darwin':
+        candidates.append('/Applications/Brave Browser.app/Contents/MacOS/Brave Browser')
+        candidates.append(str(Path.home() / 'Applications/Brave Browser.app/Contents/MacOS/Brave Browser'))
+
+    for candidate in candidates:
+        if candidate and Path(candidate).is_file():
+            return {'executable_path': candidate}
+    raise FileNotFoundError('Brave was not found. Install Brave or choose another browser.')
 
 
 def search_url(query, latitude=None, longitude=None, zoom=None):

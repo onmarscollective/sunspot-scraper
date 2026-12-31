@@ -3,6 +3,7 @@ import csv
 import difflib
 import io
 import json
+import os
 import re
 import threading
 from datetime import datetime, timezone
@@ -13,11 +14,13 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import sync_playwright
 
 from geography import PLACE_SUFFIX, census_rows, resolve_locations
-from maps_browser import AccessBlocked, collect_links, place_key, read_listing, search_url
+from maps_browser import AccessBlocked, browser_launch_options, collect_links, place_key, read_listing, search_url
 from scraper import csv_cell
+from updates import UpdateChecker
 
 
 ROOT = Path(__file__).resolve().parent
+PORT = int(os.environ.get('SUNSPOT_PORT', '8765'))
 SOCIAL = ('facebook.com', 'fb.com', 'fb.me', 'instagram.com', 'tiktok.com', 'youtube.com',
           'youtu.be', 'twitter.com', 'x.com', 'linkedin.com', 'threads.net', 'nextdoor.com')
 FIELDS = ('name', 'category', 'address', 'city', 'state', 'postal_code', 'phone', 'website',
@@ -33,6 +36,7 @@ lock = threading.RLock()
 state = {'status': 'idle', 'message': 'Ready to search', 'results': [], 'searched': 0,
          'examined': 0, 'skipped': 0, 'errors': 0, 'current': '', 'target': 0}
 stop_event = threading.Event()
+update_checker = UpdateChecker()
 
 
 def suggestions(query):
@@ -122,7 +126,7 @@ def run(options):
     seen = set()
     try:
         cities = resolve_locations([options['location']])
-        with sync_playwright() as playwright, playwright.chromium.launch(channel=options['browser']) as browser:
+        with sync_playwright() as playwright, playwright.chromium.launch(**browser_launch_options(options['browser'])) as browser:
             context = browser.new_context(locale='en-US')
             results, details = context.new_page(), context.new_page()
             for city in cities:
@@ -189,6 +193,8 @@ class Handler(BaseHTTPRequestHandler):
         url = urlsplit(self.path)
         if url.path == '/api/locations':
             self.respond(suggestions(parse_qs(url.query).get('q', [''])[0]))
+        elif url.path == '/api/update':
+            self.respond(update_checker.current())
         elif url.path == '/api/status':
             with lock:
                 self.respond(state)
@@ -208,7 +214,7 @@ class Handler(BaseHTTPRequestHandler):
             self.respond({'error': 'Not found'}, 404)
 
     def do_POST(self):
-        if self.headers.get('Origin') not in (None, 'http://127.0.0.1:8765', 'http://localhost:8765'):
+        if self.headers.get('Origin') not in (None, f'http://127.0.0.1:{PORT}', f'http://localhost:{PORT}'):
             return self.respond({'error': 'Invalid origin'}, 403)
         if self.path == '/api/stop':
             stop_event.set()
@@ -227,7 +233,7 @@ class Handler(BaseHTTPRequestHandler):
                        'target': int(data.get('target') or 100), 'browser': data.get('browser', 'msedge')}
             if not options['term'] or not 1 <= options['target'] <= 10000 or not 0 <= options['rating'] <= 5 or options['reviews'] < 0:
                 raise ValueError('Check the search term and filter values.')
-            if options['website'] not in ('any', 'missing', 'has', 'social') or options['browser'] not in ('msedge', 'chrome') or options['scope'] not in ('nearby', 'strict'):
+            if options['website'] not in ('any', 'missing', 'has', 'social') or options['browser'] not in ('msedge', 'chrome', 'brave') or options['scope'] not in ('nearby', 'strict'):
                 raise ValueError('Invalid filter or browser.')
             resolved = resolve_locations([options['location']])
             options['state'] = resolved[0].state
@@ -245,5 +251,6 @@ class Handler(BaseHTTPRequestHandler):
 
 
 if __name__ == '__main__':
-    print('Open http://127.0.0.1:8765', flush=True)
-    ThreadingHTTPServer(('127.0.0.1', 8765), Handler).serve_forever()
+    update_checker.start()
+    print(f'Open http://127.0.0.1:{PORT}', flush=True)
+    ThreadingHTTPServer(('127.0.0.1', PORT), Handler).serve_forever()

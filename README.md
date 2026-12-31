@@ -6,7 +6,7 @@ The stack is Python 3.11+, Playwright with Chromium, SQLite for run progress, an
 
 ## Run the dashboard on Windows
 
-Install Python 3.11 or newer and Microsoft Edge or Google Chrome. In PowerShell, open the project folder and set up the Python environment once:
+Install Python 3.11 or newer and Microsoft Edge, Google Chrome, or Brave. In PowerShell, open the project folder and set up the Python environment once:
 
 ```powershell
 py -m venv .venv
@@ -15,13 +15,15 @@ py -m venv .venv
 
 Double-click **Start Sunspot.cmd** in the project folder. It starts the local server in the background and opens [Sunspot](http://127.0.0.1:8765/) in your default browser. If the server is already running, the launcher opens the existing dashboard.
 
-In Sunspot, enter a business type, select a suggested city or state, choose filters, and click **Start search**. Use **Export CSV** to download the matching leads. Select Edge or Chrome under Run settings to choose the browser used for searches.
+In Sunspot, enter a business type, select a suggested city or state, choose filters, and click **Start search**. Use **Export CSV** to download the matching leads. Select Edge, Chrome, or Brave under Run settings to choose the browser used for searches. Brave must be installed in a standard location or available on your system PATH.
 
 Dashboard results stay in memory until the server stops. Download the CSV before stopping or restarting the server. To run the server in a terminal instead, use `.\.venv\Scripts\python.exe dashboard.py` and open http://127.0.0.1:8765/.
 
+If another app is using port 8765, run Sunspot on a different port in PowerShell with `$env:SUNSPOT_PORT = '8766'` followed by `.\.venv\Scripts\python.exe dashboard.py`, then open http://127.0.0.1:8766/.
+
 ## Command-line searches
 
-For command-line searches, use `--channel msedge` or `--channel chrome` to use an installed browser. To use Playwright's own Chromium instead, install it with `.\.venv\Scripts\python.exe -m playwright install chromium`.
+For command-line searches, use `--channel msedge`, `--channel chrome`, or `--channel brave` to use an installed browser. To use Playwright's own Chromium instead, install it with `.\.venv\Scripts\python.exe -m playwright install chromium`.
 
 ## Plan a search
 
@@ -59,3 +61,5 @@ Sunspot is licensed under the [GNU Affero General Public License, version 3](LIC
 The dashboard runs one search at a time. Stop takes effect after the current page finishes.
 
 Ratings and review counts may be unavailable on individual listings. Listings with missing values do not pass a minimum rating or review-count filter. A blank website field means no website was listed on Google Maps. State searches may return nearby businesses outside the state; review the address in the results.
+
+Sunspot checks its public GitHub repository for a newer commit when the dashboard server starts and approximately every six hours while it runs. When an update is found, the dashboard links to the repository. You can dismiss the notice until another commit appears. The check compares the installed Git commit with the repository's default branch and does not change your files. Copies without Git metadata, including GitHub ZIP downloads, cannot currently identify their installed commit and will not display update notifications. A failed or offline check leaves the dashboard usable.

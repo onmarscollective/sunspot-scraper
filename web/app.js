@@ -1,4 +1,43 @@
+// The square icon is the mark from the horizontal logo, cropped to its tile.
+const logoIcon = document.getElementById('sunspot-logo').cloneNode(true);
+logoIcon.setAttribute('viewBox', '0 0 100 100');
+logoIcon.setAttribute('width', '100');
+logoIcon.setAttribute('height', '100');
+const logoIconMarkup = new XMLSerializer().serializeToString(logoIcon);
+document.getElementById('sunspot-favicon').href = 'data:image/svg+xml,' + encodeURIComponent(logoIconMarkup);
+
 const $ = id => document.getElementById(id);
+
+let dismissedUpdate = '';
+try { dismissedUpdate = localStorage.getItem('sunspot-dismissed-update') || ''; } catch {}
+$('update-dismiss').addEventListener('click', () => {
+  dismissedUpdate = $('update-notice').dataset.version;
+  try { localStorage.setItem('sunspot-dismissed-update', dismissedUpdate); } catch {}
+  $('update-notice').hidden = true;
+});
+
+async function refreshUpdate() {
+  try {
+    const response = await fetch('/api/update');
+    if (!response.ok) return;
+    const update = await response.json();
+    if (update.status !== 'available' || !update.latest || update.latest === dismissedUpdate) {
+      $('update-notice').hidden = true;
+      return;
+    }
+    $('update-notice').dataset.version = update.latest;
+    $('update-description').textContent = update.diverged
+      ? 'GitHub has newer changes, and this installation has different commits.'
+      : 'A newer version is available on GitHub.';
+    $('update-download').href = update.repository_url || 'https://github.com/onmarscollective/sunspot-scraper';
+    $('update-notice').hidden = false;
+  } catch {
+    // The dashboard remains usable if the update service is unavailable.
+  }
+}
+refreshUpdate();
+setInterval(refreshUpdate, 60 * 1000);
+
 const locationInput = $('location');
 let selectedLocation = '';
 let requestId = 0;

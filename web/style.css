@@ -1,4 +1,7 @@
 :root{font:13px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;color:#1d1d1f;background:#f7f7f8;--line:#e6e6e8;--muted:#64656a;--space:clamp(16px,2vw,32px)}
+.update-notice{display:flex;align-items:center;gap:14px;padding:11px 13px;margin:0 0 18px;border:1px solid #e6cf72;border-radius:8px;background:#fff8dc;color:#342d13}
+.update-notice div{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;flex:1;min-width:0}.update-notice strong{font-size:13px}.update-notice span{font-size:12px;color:#5c4c17}.update-notice a{color:#423300;font-weight:650;font-size:12px;white-space:nowrap;text-underline-offset:3px}.update-notice button{width:28px;height:28px;border:0;background:transparent;box-shadow:none;font-size:20px;padding:0;color:#5b4b18}.update-notice button:hover{background:#f7edc3}
+@media(max-width:600px){.update-notice{flex-wrap:wrap}.update-notice div{flex-basis:calc(100% - 45px)}.update-notice a{order:3}.update-notice button{margin-left:auto}}
 *{box-sizing:border-box}
 body{margin:6px;display:grid;grid-template-columns:300px minmax(0,1fr);grid-template-rows:auto 1fr;min-height:calc(100dvh - 12px);background:white;border:1px solid var(--line);border-radius:14px}
 [hidden],.mobile,aside a{display:none!important}
@@ -18,8 +21,7 @@ button:disabled{color:#757579;cursor:default;background:#fafafa}
 :focus-visible,.find:focus-within,.sort:focus-within{outline:2px solid #bc8b00;outline-offset:1px}
 header{grid-column:1/-1;position:sticky;top:0;z-index:5;background:white;border-radius:14px 14px 0 0;height:58px;padding-right:var(--space);border-bottom:1px solid var(--line)}
 .brand{width:300px;padding-left:20px;font-weight:700;font-size:20px;letter-spacing:-.055em}
-.brand span{display:grid;place-items:center;width:31px;height:31px;background:linear-gradient(#ffe459,#ffca0a);border-radius:9px;box-shadow:inset 0 0 0 1px #eab815}
-.brand svg{width:26px;height:26px;stroke-width:3}
+.brand svg{width:167px;height:31px;stroke:none}
 .crumb{color:var(--muted);font-size:12px;padding-left:calc(var(--space) - 8px)}
 .crumb span{color:#aaa}
 .crumb strong{color:#242426}
@@ -89,8 +91,7 @@ td small{display:block;margin-top:3px}
 body{display:block;margin:0;border:none}
 header{padding:0 12px;border-radius:0;gap:6px}
 .brand{padding:0;width:auto;margin-right:auto;font-size:17px;gap:5px}
-.brand span{width:25px;height:25px}
-.brand svg{width:22px;height:22px}
+.brand svg{width:135px;height:25px}
 header button,.primary{padding:0 8px;font-size:12px;gap:4px}
 header .find{display:none}
 aside{border-right:0;border-bottom:1px solid var(--line)}
