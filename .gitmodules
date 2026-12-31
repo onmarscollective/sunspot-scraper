@@ -1,0 +1,4 @@
+[submodule "3A"]
+	path = 3A
+	url = https://github.com/onmarscollective/3A.git
+	branch = release
